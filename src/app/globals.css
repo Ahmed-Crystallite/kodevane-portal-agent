@@ -1,0 +1,522 @@
+@import "tailwindcss";
+
+/*
+ * Kodevane portal agent: the demo looks like the paperwork it replaces.
+ * Kraft desk, paper tickets and ledgers, black print, and the Kodevane ember as stamp ink.
+ */
+@theme {
+  --color-desk: #e7dfd0;
+  --color-paper: #fbf8f1;
+  --color-paper-2: #f3ede2;
+  --color-ink: #1c1a17;
+  --color-ink-2: #3b3731;
+  --color-muted: #6b6358;
+  --color-faint: #958b7d;
+  --color-rule: #ddd4c4;
+  --color-rule-2: #c3b7a3;
+  --color-stamp: #d4541f;
+  --color-stamp-soft: #d4541f14;
+  --color-ok: #2d6a43;
+  --color-warn: #9a6410;
+  --color-bad: #b02a1c;
+  --color-info: #2a5893;
+
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background: var(--color-desk);
+  color: var(--color-ink);
+}
+
+::selection {
+  background: var(--color-stamp);
+  color: var(--color-paper);
+}
+
+/* Condensed display type (Archivo's width axis). */
+.condensed {
+  font-stretch: 68%;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  line-height: 0.92;
+}
+
+/* Small printed labels on forms. */
+.label {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+/* A sheet of paper lying on the desk. */
+.sheet {
+  background: var(--color-paper);
+  box-shadow:
+    0 0 0 1px #00000010,
+    0 1px 0 #ffffffaa inset,
+    0 18px 36px -24px #3a2a1066;
+}
+
+/* Torn off a pad: perforation along the top edge. */
+.perforated {
+  -webkit-mask: radial-gradient(circle at 9px 0, #0000 5px, #000 5.5px) 0 0 / 18px 100% repeat-x;
+  mask: radial-gradient(circle at 9px 0, #0000 5px, #000 5.5px) 0 0 / 18px 100% repeat-x;
+}
+
+/* Receipt line: label ........ value */
+.leader {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+.leader::after {
+  content: "";
+  order: 1;
+  flex: 1;
+  min-width: 1.5rem;
+  border-bottom: 1.5px dotted var(--color-rule-2);
+  transform: translateY(-0.3em);
+}
+.leader > :last-child {
+  order: 2;
+}
+
+/* Rubber stamp. */
+.stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  border: 2px solid currentColor;
+  box-shadow: inset 0 0 0 2px var(--color-paper), inset 0 0 0 3.5px currentColor;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Small status mark used in the ledger. */
+.mark {
+  display: inline-block;
+  border: 1.5px solid currentColor;
+  border-radius: 2px;
+  padding: 0 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.5;
+  white-space: nowrap;
+  transform: rotate(-1.5deg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-stamp);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* ============================================================
+   Halden Supply demo portal. Deliberately old-fashioned.
+   ============================================================ */
+.hs {
+  color-scheme: light;
+  min-height: 100vh;
+}
+
+/* ---- classic (circa 2008) ---- */
+.hs-classic {
+  background: #d4d0c8;
+  color: #000;
+  font: 12px Tahoma, Verdana, Arial, sans-serif;
+  padding: 8px;
+}
+.hs-classic a {
+  color: #0033cc;
+}
+.hs-frame {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  border: 1px solid #808080;
+  background: #fff;
+  border-collapse: collapse;
+}
+.hs-banner {
+  background: linear-gradient(#1c4e9c, #0a2a64);
+  color: #fff;
+  padding: 10px 12px;
+  position: relative;
+}
+.hs-banner-solo {
+  max-width: 1100px;
+  margin: 0 auto;
+  border: 1px solid #808080;
+}
+.hs-logo {
+  font: bold 18px Georgia, "Times New Roman", serif;
+  letter-spacing: 2px;
+}
+.hs-sub {
+  font-size: 11px;
+  color: #c9d8f5;
+  margin-left: 8px;
+}
+.hs-signout {
+  position: absolute;
+  right: 10px;
+  top: 8px;
+}
+.hs-btn {
+  font: 12px Tahoma, Verdana, sans-serif;
+  padding: 2px 12px;
+  background: linear-gradient(#fdfdfd, #d9d6cf);
+  border: 1px solid #6f6f6f;
+  border-radius: 2px;
+  color: #000;
+  cursor: pointer;
+}
+.hs-btn:disabled {
+  color: #8a8a8a;
+  cursor: not-allowed;
+}
+.hs-menu {
+  width: 170px;
+  vertical-align: top;
+  background: #eef2f8;
+  border-right: 1px solid #a8b4c8;
+  padding: 8px 0;
+}
+.hs-menu-title {
+  font-weight: bold;
+  padding: 2px 12px 6px;
+  color: #0a2a64;
+  border-bottom: 1px solid #c4cfe0;
+  margin-bottom: 4px;
+}
+.hs-menu a,
+.hs-menu-off {
+  display: block;
+  padding: 3px 12px;
+}
+.hs-menu a.sel {
+  background: #0a2a64;
+  color: #fff;
+  text-decoration: none;
+}
+.hs-menu-off {
+  color: #8a94a6;
+}
+.hs-body {
+  vertical-align: top;
+  padding: 12px 16px 24px;
+  overflow-x: auto;
+  max-width: 0; /* lets the cell scroll instead of widening the page */
+  width: 100%;
+}
+.hs-h1 {
+  font: bold 15px Tahoma, Verdana, sans-serif;
+  color: #0a2a64;
+  margin: 0 0 10px;
+}
+.hs-grid {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 760px;
+}
+.hs-grid th {
+  background: #e3e8f0;
+  border: 1px solid #9aa6b8;
+  padding: 3px 5px;
+  text-align: left;
+  white-space: nowrap;
+}
+.hs-grid td {
+  border: 1px solid #c9d0da;
+  padding: 2px 5px;
+  white-space: nowrap;
+}
+.hs-grid tbody tr:nth-child(even) td {
+  background: #f4f6fa;
+}
+.hs-grid .r {
+  text-align: right;
+}
+.hs-low {
+  color: #c00000;
+  font-weight: bold;
+}
+.hs-pager {
+  margin-top: 8px;
+  display: flex;
+  gap: 14px;
+}
+.hs-login {
+  max-width: 420px;
+  margin: 16px auto;
+}
+.hs-body .hs-login {
+  margin: 16px 0 0;
+}
+.hs-login fieldset {
+  border: 1px solid #9aa6b8;
+  background: #fff;
+  padding: 8px 12px 12px;
+}
+.hs-login legend {
+  font-weight: bold;
+  color: #0a2a64;
+  padding: 0 4px;
+}
+.hs-login td {
+  padding: 3px 4px;
+}
+.hs-login input[type="text"],
+.hs-login input[type="password"],
+.hs-login select {
+  font: 12px Tahoma, Verdana, sans-serif;
+  border: 1px solid #7f9db9;
+  padding: 2px;
+  max-width: 100%;
+}
+.hs-err {
+  color: #c00000;
+  font-weight: bold;
+  margin: 4px 0 8px;
+}
+.hs-ok {
+  color: #006400;
+  font-weight: bold;
+  margin: 4px 0 8px;
+}
+.hs-note {
+  background: #fff8c4;
+  border: 1px solid #e0cf6a;
+  padding: 4px 8px;
+  margin: 0 0 10px;
+}
+.hs-small {
+  font-size: 11px;
+  color: #555;
+}
+.hs-foot {
+  text-align: center;
+  font-size: 11px;
+  color: #555;
+  margin: 10px auto;
+  max-width: 1100px;
+}
+@media (max-width: 640px) {
+  .hs-frame,
+  .hs-frame > tbody,
+  .hs-frame > tbody > tr,
+  .hs-frame > tbody > tr > td {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+  }
+  .hs-menu {
+    border-right: 0;
+    border-bottom: 1px solid #a8b4c8;
+  }
+  .hs-menu a,
+  .hs-menu-off {
+    display: inline-block;
+  }
+  .hs-signout {
+    position: static;
+    margin-top: 6px;
+  }
+}
+
+/* ---- redesign (circa 2016) ---- */
+.hs-new {
+  background: #f3f5f7;
+  color: #1d2733;
+  font: 14px/1.5 "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+.hs-new a {
+  color: #1769aa;
+}
+.hs-new-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  background: #fff;
+  border-bottom: 1px solid #dde3ea;
+  padding: 12px 24px;
+}
+.hs-new-brand {
+  font-size: 18px;
+  color: #1d2733;
+  letter-spacing: -0.3px;
+}
+.hs-new-brand b {
+  color: #18a37a;
+}
+.hs-new-tabs {
+  display: flex;
+  gap: 4px;
+  flex: 1;
+  flex-wrap: wrap;
+}
+.hs-new-tabs a {
+  padding: 6px 12px;
+  border-radius: 4px;
+  color: #4a5869;
+  text-decoration: none;
+}
+.hs-new-tabs a.on {
+  background: #e6f6f0;
+  color: #0f7a5a;
+  font-weight: 600;
+}
+.hs-new-link {
+  background: none;
+  border: 0;
+  color: #1769aa;
+  cursor: pointer;
+  font: inherit;
+  padding: 6px 0;
+}
+.hs-new-main {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 24px;
+}
+.hs-new-h1 {
+  font-size: 22px;
+  font-weight: 600;
+  margin: 0 0 6px;
+}
+.hs-new-muted {
+  color: #6a7889;
+  margin: 0 0 14px;
+}
+.hs-new-tablewrap {
+  overflow-x: auto;
+  background: #fff;
+  border: 1px solid #dde3ea;
+  border-radius: 6px;
+}
+.hs-new-table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+}
+.hs-new-table th {
+  text-align: left;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #6a7889;
+  padding: 10px 12px;
+  border-bottom: 1px solid #dde3ea;
+}
+.hs-new-table td {
+  padding: 9px 12px;
+  border-bottom: 1px solid #eef1f4;
+}
+.hs-pill {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: #eef1f4;
+}
+.hs-pill-shipped {
+  background: #e6f6f0;
+  color: #0f7a5a;
+}
+.hs-pill-packed {
+  background: #e8f1fb;
+  color: #1769aa;
+}
+.hs-new-pager {
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+  align-items: center;
+  margin-top: 14px;
+}
+.hs-new-btn {
+  display: inline-block;
+  background: #18a37a;
+  color: #fff !important;
+  border: 0;
+  border-radius: 4px;
+  padding: 8px 16px;
+  font: 600 14px "Segoe UI", Roboto, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+}
+.hs-new-btn:disabled {
+  background: #a9c9bd;
+  cursor: not-allowed;
+}
+.hs-new-login {
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+.hs-new-card {
+  background: #fff;
+  border: 1px solid #dde3ea;
+  border-radius: 8px;
+  padding: 24px;
+  width: 100%;
+  max-width: 380px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.hs-new-card h1 {
+  font-size: 22px;
+  margin: 10px 0 8px;
+}
+.hs-new-card h2 {
+  font-size: 16px;
+  margin: 0 0 6px;
+}
+.hs-new-card input,
+.hs-new-card select {
+  font: inherit;
+  border: 1px solid #c9d3de;
+  border-radius: 4px;
+  padding: 7px 9px;
+  margin-bottom: 8px;
+  width: 100%;
+}
+.hs-new-inline {
+  max-width: 420px;
+  margin-top: 20px;
+}
+.hs-new-small {
+  font-size: 13px;
+  color: #6a7889;
+  margin: 8px 0 0;
+}
+.hs-new .hs-note {
+  background: #fff8e1;
+  border: 1px solid #f1dc9a;
+  border-radius: 4px;
+  padding: 8px 12px;
+}

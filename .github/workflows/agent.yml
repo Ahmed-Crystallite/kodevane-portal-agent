@@ -1,0 +1,80 @@
+name: Portal agent
+
+on:
+  # Every morning at 06:15 UTC
+  schedule:
+    - cron: "15 6 * * *"
+  # "Run now" and "Approve" on the dashboard start it through the GitHub API
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Run row created by the dashboard
+        required: false
+        default: ""
+      approval_id:
+        description: Approved restock to post
+        required: false
+        default: ""
+
+# One run at a time; a second request waits instead of racing the first.
+concurrency:
+  group: portal-agent
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Actions are pinned to exact commits (tag in the comment), so a moved tag cannot run new code with these secrets.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - run: bun install --frozen-lockfile
+
+      - name: Cache Chromium
+        id: browsers
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+      - name: Install Chromium
+        if: steps.browsers.outputs.cache-hit != 'true'
+        run: bunx playwright install --with-deps --only-shell chromium
+      - name: Install Chromium system libraries
+        if: steps.browsers.outputs.cache-hit == 'true'
+        run: bunx playwright install-deps chromium
+
+      - name: Run the agent
+        run: node --experimental-strip-types agent/run.ts
+        env:
+          RUN_ID: ${{ inputs.run_id }}
+          APPROVAL_ID: ${{ inputs.approval_id }}
+          SITE_URL: ${{ vars.SITE_URL }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          PORTAL_USER: ${{ secrets.PORTAL_USER }}
+          PORTAL_PASSWORD: ${{ secrets.PORTAL_PASSWORD }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+          SHEET_WEBHOOK_URL: ${{ secrets.SHEET_WEBHOOK_URL }}
+          SHEET_WEBHOOK_SECRET: ${{ secrets.SHEET_WEBHOOK_SECRET }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}
+
+      # If anything above broke or the job was cancelled, close the run so the dashboard does not wait forever.
+      - name: Mark the run as failed
+        if: failure() || cancelled()
+        run: node --experimental-strip-types agent/fail.ts
+        env:
+          RUN_ID: ${{ inputs.run_id }}
+          APPROVAL_ID: ${{ inputs.approval_id }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
